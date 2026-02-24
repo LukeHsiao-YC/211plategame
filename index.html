@@ -163,13 +163,42 @@
         .quiz-opt:active {
             transform: scale(0.95);
         }
+
+        /* 隱藏元素用 class */
+        .hide-in-intro {
+            display: none !important;
+        }
+        
+        /* 全螢幕覆蓋層，讓說明畫面更大 */
+        #ui-screen {
+            position: fixed; /* 改為 fixed 蓋住全螢幕 */
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.98); /* 不透明度提高 */
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        /* 難度選擇按鈕 */
+        .difficulty-btn {
+            transition: all 0.2s;
+        }
+        .difficulty-btn.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px currentColor;
+            border-width: 4px;
+        }
     </style>
 </head>
 <body>
 
 <div id="game-wrapper">
-    <!-- 頂部資訊 -->
-    <div class="flex justify-between items-end mb-2">
+    <!-- 頂部資訊 (初始隱藏) -->
+    <div id="top-bar" class="flex justify-between items-end mb-2 hide-in-intro">
         <div>
             <h1 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500 italic">我的餐盤防衛戰</h1>
             <p class="text-xs text-slate-400">連擊破壞垃圾食物！</p>
@@ -180,8 +209,8 @@
         </div>
     </div>
 
-    <!-- 胃部健康條 -->
-    <div class="mb-2">
+    <!-- 胃部健康條 (初始隱藏) -->
+    <div id="health-area" class="mb-2 hide-in-intro">
         <div class="flex justify-between text-xs font-bold text-slate-300 mb-1">
             <span>胃部健康值</span>
             <span id="health-text">100%</span>
@@ -191,74 +220,107 @@
         </div>
     </div>
 
-    <!-- 遊戲畫布區 -->
-    <div id="canvas-container">
+    <!-- 遊戲畫布區 (初始隱藏) -->
+    <div id="canvas-container" class="hide-in-intro">
         <canvas id="gameCanvas" width="800" height="400"></canvas>
         <div id="flash-overlay"></div>
         <div id="combo-text" class="combo-text">健康大滿貫!<br><span class="text-xl text-white">清理全場 + 大幅回血</span></div>
+    </div>
+
+    <!-- UI 覆蓋層 (全螢幕前導說明) -->
+    <div id="ui-screen">
         
-        <!-- UI 覆蓋層 (開始畫面與教學) -->
-        <div id="ui-screen" class="absolute inset-0 bg-slate-900 bg-opacity-95 flex flex-col items-center justify-center z-10 overflow-y-auto py-6">
-            
-            <!-- 步驟一：衛教知識 -->
-            <div id="intro-step-1" class="flex flex-col items-center w-full px-4">
-                <h2 class="text-3xl font-black text-green-400 mb-4 tracking-wider mt-2">防衛前導知識</h2>
-                <div class="text-slate-200 text-sm space-y-3 px-6 bg-slate-800 p-5 rounded-lg border border-slate-600 w-full max-w-md mb-6">
-                    <h3 class="text-lg font-bold text-yellow-400 border-b border-slate-600 pb-1 mb-2">「我的餐盤」與「211餐盤」原則</h3>
-                    <p>🥗 <strong class="text-green-300">211比例：</strong>蔬菜、蛋白質、全穀的比例大約是 <span class="text-green-400 font-bold">2 : 1 : 1</span>。</p>
-                    <p>🍽️ <strong class="text-blue-300">我的餐盤口訣：</strong><br>
-                        ✅ 每天早晚一杯<span class="text-blue-400">奶</span><br>
-                        ✅ 每餐水果拳頭大<br>
-                        ✅ 菜比水果多一點<br>
-                        ✅ 飯跟蔬菜一樣多<br>
-                        ✅ 豆魚蛋肉一掌心<br>
-                        ✅ <span class="text-purple-400">堅果種子</span>一茶匙
-                    </p>
+        <!-- 步驟一：衛教知識 -->
+        <div id="intro-step-1" class="flex flex-col items-center w-full max-w-lg">
+            <h2 class="text-3xl sm:text-4xl font-black text-green-400 mb-4 tracking-wider mt-2 text-center">防衛前導知識</h2>
+            <div class="text-slate-200 text-sm sm:text-base space-y-4 px-6 bg-slate-800 p-6 rounded-lg border border-slate-600 w-full mb-6 shadow-xl">
+                <div>
+                    <h3 class="text-lg font-bold text-yellow-400 border-b border-slate-600 pb-1 mb-2">為什麼要用「我的餐盤」？</h3>
+                    <p class="text-slate-300">現代人常有營養不均的問題。透過圖像化的餐盤，不用計算熱量，只要<strong class="text-green-300">「看懂比例」</strong>，就能輕鬆吃出健康、遠離發炎與肥胖！</p>
                 </div>
-                <button id="next-step-btn" class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-black py-3 px-10 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.4)] transform transition active:scale-95 text-lg tracking-widest border-2 border-blue-300">
-                    我瞭解了！下一步 ➡️
-                </button>
-            </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold text-yellow-400 border-b border-slate-600 pb-1 mb-2 mt-4">211餐盤原則</h3>
+                    <p>🥗 將每餐分為四等份：<span class="text-green-400 font-bold">2蔬菜 : 1蛋白質 : 1全穀</span>。</p>
+                </div>
 
-            <!-- 步驟二：遊戲規則 (預設隱藏) -->
-            <div id="intro-step-2" class="flex-col items-center w-full px-4 hidden">
-                <h2 class="text-3xl font-black text-green-400 mb-4 tracking-wider mt-2">遊戲規則</h2>
-                <ul class="text-slate-200 text-sm space-y-3 mb-6 px-6 bg-slate-800 p-5 rounded-lg border border-slate-600 w-full max-w-md">
-                    <li>🟢 當健康食物進入 <span class="text-green-400 font-bold">黃金判定區</span>，按下對應按鈕吸收。</li>
-                    <li>⚠️ <span class="text-red-400 font-bold">份量控制：</span>餐盤若已滿，<strong class="text-red-500">多吃也會扣分扣血</strong>！請精準控制量！</li>
-                    <li>🔴 看到 <span class="text-slate-400 font-bold">垃圾食物</span>？直接在畫面上 <span class="text-yellow-400 font-bold">點擊 2 次打爆它！</span></li>
-                    <li>⭐ 集滿 <span class="text-yellow-400 font-bold">2蔬菜+1蛋白質+1全穀+1乳品+1堅果</span> 觸發清場大絕招，並讓角色進化！</li>
-                </ul>
-                <button id="start-btn" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-black py-4 px-12 rounded-full shadow-[0_0_20px_rgba(16,185,129,0.4)] transform transition active:scale-95 text-xl tracking-widest border-2 border-green-300">
-                    START!
-                </button>
+                <div>
+                    <h3 class="text-lg font-bold text-yellow-400 border-b border-slate-600 pb-1 mb-2 mt-4">我的餐盤口訣</h3>
+                    <ul class="list-disc pl-5 space-y-1 text-slate-300">
+                        <li>每天早晚一杯<span class="text-blue-400 font-bold">奶</span></li>
+                        <li>每餐<span class="text-orange-400 font-bold">水果</span>拳頭大</li>
+                        <li><span class="text-green-400 font-bold">菜</span>比水果多一點</li>
+                        <li><span class="text-yellow-400 font-bold">飯</span>跟蔬菜一樣多</li>
+                        <li>豆魚蛋<span class="text-red-400 font-bold">肉</span>一掌心</li>
+                        <li><span class="text-purple-400 font-bold">堅果種子</span>一茶匙</li>
+                    </ul>
+                </div>
             </div>
+            <button id="next-step-btn" class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-black py-4 px-12 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.4)] transform transition active:scale-95 text-xl tracking-widest border-2 border-blue-300 mt-2">
+                我瞭解了！下一步 ➡️
+            </button>
         </div>
 
-        <!-- 隨堂測驗 UI (預設隱藏) -->
-        <div id="quiz-screen" class="absolute inset-0 bg-slate-900 bg-opacity-95 flex flex-col items-center justify-center z-20 hidden px-4">
-            <h2 class="text-3xl font-black text-yellow-400 mb-2">健康知識隨堂考</h2>
-            <p class="text-slate-300 text-sm mb-6">答對可獲得最後加分！</p>
-            <p id="quiz-q" class="text-lg text-white font-bold mb-6 text-center bg-slate-800 p-5 rounded-lg border-2 border-slate-600 w-full max-w-md"></p>
-            <div id="quiz-options" class="w-full max-w-md flex flex-col gap-3">
-                <!-- 選項按鈕會透過 JS 動態生成 -->
-            </div>
-        </div>
-
-        <!-- 遊戲結束 UI (預設隱藏) -->
-        <div id="game-over-screen" class="absolute inset-0 bg-slate-900 bg-opacity-95 flex flex-col items-center justify-center z-30 hidden px-4">
-            <h2 class="text-4xl font-black text-red-500 mb-4 tracking-wider mt-4">防衛失敗</h2>
-            <ul id="go-desc" class="text-slate-200 text-sm space-y-3 mb-6 px-6 bg-slate-800 p-4 rounded-lg border border-slate-600 w-full max-w-md">
-                <!-- 內容由 JS 填入 -->
+        <!-- 步驟二：遊戲規則與難度選擇 (預設隱藏) -->
+        <div id="intro-step-2" class="flex-col items-center w-full max-w-lg hidden">
+            <h2 class="text-3xl sm:text-4xl font-black text-green-400 mb-4 tracking-wider mt-2 text-center">遊戲規則</h2>
+            <ul class="text-slate-200 text-base space-y-4 mb-6 px-6 bg-slate-800 p-6 rounded-lg border border-slate-600 w-full shadow-xl">
+                <li class="flex gap-3"><span class="text-xl">🟢</span> <span>當健康食物進入 <span class="text-green-400 font-bold">黃金判定區</span>，按下對應按鈕吸收。</span></li>
+                <li class="flex gap-3"><span class="text-xl">⚠️</span> <span><span class="text-red-400 font-bold">份量控制：</span>餐盤若已滿，<strong class="text-red-500">多吃會扣分扣血</strong>！請精準控制量！</span></li>
+                <li class="flex gap-3"><span class="text-xl">🔴</span> <span>看到 <span class="text-slate-400 font-bold">垃圾食物</span>？直接在畫面上 <span class="text-yellow-400 font-bold">點擊 2 次打爆它！</span></span></li>
+                <li class="flex gap-3"><span class="text-xl">⭐</span> <span>集滿 <span class="text-yellow-400 font-bold">2蔬菜+1肉+1飯+1奶+1堅果</span> 觸發清場大絕招，並讓角色進化！</span></li>
             </ul>
-            <button id="restart-btn" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 text-white font-black py-3 px-10 rounded-full shadow-[0_0_15px_rgba(16,185,129,0.4)] transform transition active:scale-95 text-lg tracking-widest border-2 border-green-300">
-                重新挑戰
+            
+            <div class="w-full flex justify-center gap-4 mb-6">
+                <button id="diff-easy" class="difficulty-btn selected bg-slate-800 text-green-400 border-2 border-green-400 font-bold py-3 px-8 rounded-lg shadow-md">
+                    簡單模式<br><span class="text-xs text-slate-300 font-normal">速度慢，考 2 題測驗</span>
+                </button>
+                <button id="diff-hard" class="difficulty-btn bg-slate-800 text-red-400 border-2 border-slate-600 font-bold py-3 px-8 rounded-lg shadow-md">
+                    困難模式<br><span class="text-xs text-slate-300 font-normal">速度快，扣血多，考全部測驗</span>
+                </button>
+            </div>
+
+            <button id="start-btn" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-black py-4 px-16 rounded-full shadow-[0_0_20px_rgba(16,185,129,0.4)] transform transition active:scale-95 text-2xl tracking-widest border-2 border-green-300 mt-2">
+                START!
             </button>
         </div>
     </div>
 
-    <!-- 玩家角色狀態與完成進度 -->
-    <div id="avatar-container" class="flex items-center justify-between bg-slate-800 px-4 py-2 rounded-lg border border-slate-600 mb-2 mt-2">
+    <!-- 隨堂測驗 UI (預設隱藏) -->
+    <div id="quiz-screen" class="fixed inset-0 bg-slate-900 bg-opacity-95 flex flex-col items-center justify-center z-50 hidden px-4">
+        <h2 class="text-3xl font-black text-yellow-400 mb-2">健康知識隨堂考</h2>
+        <p id="quiz-progress" class="text-slate-300 text-sm mb-6">題數：1 / 2</p>
+        <p id="quiz-q" class="text-lg text-white font-bold mb-6 text-center bg-slate-800 p-5 rounded-lg border-2 border-slate-600 w-full max-w-md"></p>
+        <div id="quiz-options" class="w-full max-w-md flex flex-col gap-3">
+            <!-- 選項按鈕會透過 JS 動態生成 -->
+        </div>
+        <button id="next-quiz-btn" class="hidden mt-6 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-full">下一題</button>
+    </div>
+
+    <!-- 遊戲結束 UI (預設隱藏) -->
+    <div id="game-over-screen" class="fixed inset-0 bg-slate-900 bg-opacity-95 flex flex-col items-center justify-center z-40 hidden px-4 overflow-y-auto py-6">
+        <h2 class="text-4xl font-black text-red-500 mb-4 tracking-wider mt-4">防衛結束</h2>
+        <div class="bg-slate-800 p-6 rounded-lg border border-slate-600 w-full max-w-md mb-6 shadow-xl">
+            <h3 class="text-2xl font-bold text-yellow-400 text-center mb-2 border-b border-slate-600 pb-2">最終結算</h3>
+            <p class="text-center text-slate-300 mb-2">總得分：<span id="final-score" class="text-2xl font-black text-white">0</span></p>
+            <p class="text-center text-slate-300 mb-4">共完成 <span id="final-plates" class="text-xl font-bold text-green-400">0</span> 份均衡餐盤</p>
+            
+            <div class="bg-slate-700 p-4 rounded-lg mt-4">
+                <h4 class="text-lg font-bold text-green-300 mb-2 text-center">💡 知識複習</h4>
+                <p class="text-sm text-slate-200 mb-2">不僅要吃健康的食物，<strong class="text-red-400">六大類份量也要剛剛好</strong>：</p>
+                <ul class="text-xs text-slate-300 list-disc pl-5 space-y-1">
+                    <li><strong class="text-green-400">211黃金比例：</strong>2蔬菜、1蛋白質、1全穀</li>
+                    <li><strong class="text-blue-300">別忘了補充：</strong>每天早晚一杯奶、一茶匙堅果</li>
+                </ul>
+            </div>
+        </div>
+        <button id="restart-btn" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 text-white font-black py-3 px-10 rounded-full shadow-[0_0_15px_rgba(16,185,129,0.4)] transform transition active:scale-95 text-lg tracking-widest border-2 border-green-300 mb-4">
+            重新挑戰
+        </button>
+    </div>
+
+    <!-- 玩家角色狀態與完成進度 (初始隱藏) -->
+    <div id="avatar-container" class="flex items-center justify-between bg-slate-800 px-4 py-2 rounded-lg border border-slate-600 mb-2 mt-2 hide-in-intro">
         <div class="flex items-center gap-3">
             <div id="avatar-emoji" class="text-3xl transition-transform duration-300">😐</div>
             <div>
@@ -272,8 +334,8 @@
         </div>
     </div>
 
-    <!-- 餐盤收集進度 -->
-    <div class="plate-container">
+    <!-- 餐盤收集進度 (初始隱藏) -->
+    <div id="plate-area" class="plate-container hide-in-intro">
         <div class="plate-item">
             <span class="text-[10px] font-bold text-green-400">蔬菜 (2)</span>
             <div class="slots">
@@ -307,8 +369,8 @@
         </div>
     </div>
 
-    <!-- 操作按鈕 (分為上下兩排) -->
-    <div class="flex flex-col gap-2 mt-auto pb-4">
+    <!-- 操作按鈕 (分為上下兩排) (初始隱藏) -->
+    <div id="controls-area" class="flex flex-col gap-2 mt-auto pb-4 hide-in-intro">
         <div class="grid grid-cols-3 gap-2">
             <button class="action-btn btn-veg" id="btn-veg">
                 <span class="btn-emoji">🥦</span>
@@ -355,12 +417,23 @@
     const nextStepBtn = document.getElementById('next-step-btn');
     const startBtn = document.getElementById('start-btn');
     
+    // 難度選擇元素
+    const diffEasyBtn = document.getElementById('diff-easy');
+    const diffHardBtn = document.getElementById('diff-hard');
+    
+    // 需要在遊戲開始前隱藏的區域
+    const hiddenElements = document.querySelectorAll('.hide-in-intro');
+    
     // 測驗與結束畫面元素
     const quizScreen = document.getElementById('quiz-screen');
     const quizQ = document.getElementById('quiz-q');
     const quizOptions = document.getElementById('quiz-options');
+    const quizProgress = document.getElementById('quiz-progress');
+    const nextQuizBtn = document.getElementById('next-quiz-btn');
+    
     const gameOverScreen = document.getElementById('game-over-screen');
-    const goDesc = document.getElementById('go-desc');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalPlatesEl = document.getElementById('final-plates');
     const restartBtn = document.getElementById('restart-btn');
 
     // 角色與進度 UI 元素
@@ -396,25 +469,53 @@
         { q: "每餐的水果份量大約是多少？", options: ["半個拳頭", "一個拳頭大", "越多越好"], a: 1, explanation: "每餐水果拳頭大，記得盡量吃在地當季水果！" }
     ];
 
-    // 遊戲狀態
+    // 遊戲狀態與難度設定
     let isPlaying = false;
     let score = 0;
     let health = 100;
     let completedPlates = 0; 
     let currentPlate = { V: [], P: [], G: [], D: [], N: [] };
     
+    // 預設為簡單難度
+    let currentDifficulty = 'easy';
+    let difficultySettings = {
+        easy: { baseSpeed: 2.0, speedInc: 0.3, dmgMult: 1, quizCount: 2 },
+        hard: { baseSpeed: 4.5, speedInc: 0.6, dmgMult: 2, quizCount: QUIZ_DB.length }
+    };
+    
     // 實體管理
     let foods = [];
     let particles = [];
     let floatingTexts = [];
 
-    // 難度控制
+    // 難度控制變數
     let frameCount = 0;
     let spawnRate = 90;
-    let baseSpeed = 3;
+    let currentBaseSpeed = 2.0;
     const HIT_ZONE_START = 80;
     const HIT_ZONE_END = 200;
     let hitZoneFlash = 0;
+
+    // 測驗控制
+    let currentQuizQuestions = [];
+    let currentQuizIndex = 0;
+
+    // --- 難度選擇邏輯 ---
+    diffEasyBtn.addEventListener('click', () => {
+        currentDifficulty = 'easy';
+        diffEasyBtn.classList.add('selected', 'border-green-400');
+        diffEasyBtn.classList.remove('border-slate-600');
+        diffHardBtn.classList.remove('selected', 'border-red-400');
+        diffHardBtn.classList.add('border-slate-600');
+    });
+
+    diffHardBtn.addEventListener('click', () => {
+        currentDifficulty = 'hard';
+        diffHardBtn.classList.add('selected', 'border-red-400');
+        diffHardBtn.classList.remove('border-slate-600');
+        diffEasyBtn.classList.remove('selected', 'border-green-400');
+        diffEasyBtn.classList.add('border-slate-600');
+    });
 
     // --- 畫面切換邏輯 ---
     nextStepBtn.addEventListener('click', () => {
@@ -423,13 +524,19 @@
         introStep2.classList.add('flex');
     });
 
-    startBtn.addEventListener('click', initGame);
+    startBtn.addEventListener('click', () => {
+        uiScreen.style.display = 'none';
+        hiddenElements.forEach(el => el.classList.remove('hide-in-intro'));
+        initGame();
+    });
+
     restartBtn.addEventListener('click', () => {
         gameOverScreen.classList.add('hidden');
         uiScreen.style.display = 'flex';
         introStep1.classList.remove('hidden');
         introStep2.classList.add('hidden');
         introStep2.classList.remove('flex');
+        hiddenElements.forEach(el => el.classList.add('hide-in-intro')); // 再次隱藏遊戲介面
     });
 
     // --- 初始化與重置 ---
@@ -444,11 +551,10 @@
         floatingTexts = [];
         frameCount = 0;
         spawnRate = 90;
-        baseSpeed = 3.5;
+        currentBaseSpeed = difficultySettings[currentDifficulty].baseSpeed;
         
         updateAvatar();
         updateUI();
-        uiScreen.style.display = 'none';
         quizScreen.classList.add('hidden');
         gameOverScreen.classList.add('hidden');
         requestAnimationFrame(gameLoop);
@@ -458,7 +564,7 @@
     function spawnFood() {
         if (frameCount % 600 === 0 && spawnRate > 35) {
             spawnRate -= 5;
-            baseSpeed += 0.5;
+            currentBaseSpeed += difficultySettings[currentDifficulty].speedInc;
         }
 
         // 分配機率: 蔬菜較多(因需2份)，其餘平均，垃圾食物約佔 27%
@@ -484,7 +590,7 @@
             x: canvas.width + 50,
             y: y,
             radius: 35,
-            speed: baseSpeed + (Math.random() * 2 - 1),
+            speed: currentBaseSpeed + (Math.random() * 2 - 1),
             hp: type === 'J' ? 2 : 1, // 垃圾食物從點 3 次改為點 2 次
             state: 'moving',
             wobble: Math.random() * Math.PI * 2
@@ -511,7 +617,7 @@
             addScore(20);
             addToPlate(targetType, targetFood.emoji);
         } else {
-            takeDamage(2);
+            takeDamage(2 * difficultySettings[currentDifficulty].dmgMult);
             createFloatingText("MISS", HIT_ZONE_START + 60, canvas.height/2, "#f87171");
         }
     }
@@ -569,7 +675,7 @@
                         f.state = 'destroyed';
                         createParticles(f.x, f.y, "#64748b", 10);
                         createFloatingText("錯誤破壞!", f.x, f.y - 40, "#f87171");
-                        takeDamage(10);
+                        takeDamage(10 * difficultySettings[currentDifficulty].dmgMult);
                         addScore(-30);
                     }
                     break;
@@ -587,7 +693,7 @@
         if (currentPlate[type].length < maxLimit) {
             currentPlate[type].push(emoji);
         } else {
-            takeDamage(10);
+            takeDamage(10 * difficultySettings[currentDifficulty].dmgMult);
             addScore(-20);
             let foodName = DB[type].name;
             createFloatingText(`${foodName}過量! 扣分!`, 400, 200, "#f87171");
@@ -655,10 +761,23 @@
 
     // --- 隨堂測驗系統 ---
     function startQuiz() {
-        // 隨機抽選一題
-        const qData = QUIZ_DB[Math.floor(Math.random() * QUIZ_DB.length)];
+        // 依據難度決定題數
+        const quizCount = difficultySettings[currentDifficulty].quizCount;
+        let shuffled = [...QUIZ_DB].sort(() => 0.5 - Math.random());
+        currentQuizQuestions = shuffled.slice(0, quizCount);
+        currentQuizIndex = 0;
+        
+        showQuizQuestion();
+        quizScreen.classList.remove('hidden');
+    }
+
+    function showQuizQuestion() {
+        const qData = currentQuizQuestions[currentQuizIndex];
+        const quizCount = difficultySettings[currentDifficulty].quizCount;
+        quizProgress.innerText = `題數：${currentQuizIndex + 1} / ${quizCount}`;
         quizQ.innerText = qData.q;
         quizOptions.innerHTML = '';
+        nextQuizBtn.classList.add('hidden'); // 隱藏下一題按鈕，等答完才顯示
         
         qData.options.forEach((optText, index) => {
             const btn = document.createElement('button');
@@ -667,8 +786,6 @@
             btn.onclick = () => handleQuizAnswer(index, qData.a, btn, qData.explanation);
             quizOptions.appendChild(btn);
         });
-
-        quizScreen.classList.remove('hidden');
     }
 
     function handleQuizAnswer(selectedIndex, correctIndex, btnElement, explanation) {
@@ -695,21 +812,29 @@
         expEl.innerText = "💡 解析：" + explanation;
         quizOptions.appendChild(expEl);
 
-        // 延遲後進入最終結算
-        setTimeout(() => {
-            quizScreen.classList.add('hidden');
-            showGameOver();
-        }, 2500);
+        // 顯示下一步/結束按鈕
+        const quizCount = difficultySettings[currentDifficulty].quizCount;
+        nextQuizBtn.classList.remove('hidden');
+        if (currentQuizIndex < quizCount - 1) {
+            nextQuizBtn.innerText = "下一題";
+            nextQuizBtn.onclick = () => {
+                currentQuizIndex++;
+                showQuizQuestion();
+            };
+        } else {
+            nextQuizBtn.innerText = "觀看結算";
+            nextQuizBtn.onclick = () => {
+                quizScreen.classList.add('hidden');
+                showGameOver();
+            };
+        }
     }
 
     // --- 最終結算畫面 ---
     function showGameOver() {
         gameOverScreen.classList.remove('hidden');
-        goDesc.innerHTML = `
-            <li class="text-center text-2xl font-bold text-yellow-400">總得分：${score}</li>
-            <li class="text-center text-xl font-bold text-green-400 border-t border-slate-600 pt-2 mt-2">共完成 ${completedPlates} 份均衡餐盤</li>
-            <li class="text-center text-slate-300">胃部發炎指數過高。<br>記得在現實生活中，不僅要吃健康的食物，<strong class="text-red-400">六大類份量也要剛剛好</strong>喔！</li>
-        `;
+        finalScoreEl.innerText = score;
+        finalPlatesEl.innerText = completedPlates;
     }
 
     // --- UI 更新與渲染 ---
@@ -871,7 +996,7 @@
                 if (f.x < -50) {
                     f.state = 'missed';
                     if (f.type === 'J') {
-                        takeDamage(15);
+                        takeDamage(15 * difficultySettings[currentDifficulty].dmgMult);
                         createFloatingText("-15 腸胃發炎!", 100, currentY, "#ef4444");
                         flashOverlay.style.background = 'red';
                         flashOverlay.style.opacity = '0.3';
